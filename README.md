@@ -58,7 +58,7 @@ IMAGE_TAG=1.2.0 docker compose up -d
 
 ## Quick Start (local Python)
 
-Needs Python 3.10 or newer (the Docker image ships 3.12).
+Needs Python 3.10 or newer (the Docker image brings its own).
 
 ```bash
 python3 -m venv .venv
@@ -238,7 +238,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-The same suite runs in CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) on Python 3.10 and 3.12 for every pull request and every push to `main`; 3.12 is what the Docker image ships.
+The same suite runs in CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) on Python 3.10 and 3.12 for every pull request and every push to `main`. CI also builds the Docker image for amd64 and arm64, runs the suite on the Python version it ships, and checks that the container starts.
 
 `tests/smoke_test_check.py` is a manual end-to-end script — it talks to a running instance (and your real upstream), so it needs a valid `.env` and a real model ID. It is named `*_check.py` rather than `test_*.py` on purpose, so `pytest` never collects it:
 
