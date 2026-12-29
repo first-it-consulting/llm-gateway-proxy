@@ -234,6 +234,10 @@ tests/
 └── smoke_test_check.py        Manual end-to-end check against a running proxy
 ```
 
+## Contributing
+
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
 ## Acknowledgments
 
 The Claude ⇄ OpenAI translation layer builds on [claude-code-proxy](https://github.com/fuergaosi233/claude-code-proxy) (MIT licensed). The mTLS reverse-proxy design builds on an internal corporate-network proxy.

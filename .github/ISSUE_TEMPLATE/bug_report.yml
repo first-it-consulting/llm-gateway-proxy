@@ -1,0 +1,90 @@
+name: Bug report
+description: Something does not work
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Please remove API keys, tokens and internal
+        hostnames from everything you paste.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what happened instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: A `curl` command that shows the problem is ideal.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Image tag, release or commit.
+      placeholder: "1.1.2"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: run
+    attributes:
+      label: How do you run it
+      options:
+        - Docker compose
+        - Docker, other
+        - Python directly
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "Ubuntu 24.04, macOS 15, Windows 11 with Docker Desktop"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: endpoint
+    attributes:
+      label: Endpoint
+      options:
+        - /messages
+        - /v1/chat/completions
+        - /v1/models
+        - Something else
+    validations:
+      required: true
+
+  - type: input
+    id: upstream
+    attributes:
+      label: Upstream and client
+      placeholder: "Ollama 0.x, used from Claude Code 2.x"
+
+  - type: textarea
+    id: health
+    attributes:
+      label: Health
+      description: |
+        Output of `curl -s http://127.0.0.1:8082/health`, with your port if you
+        changed it. It contains upstream names, but no addresses or keys.
+      render: json
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: |
+        Around the failing request. `LOG_LEVEL=DEBUG` helps, but it logs the
+        full conversation of translated requests: reproduce the problem with a
+        harmless prompt, or remove the text before you paste it.
+      render: text
