@@ -4,6 +4,21 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
+### Added
+
+- Anthropic-format upstreams (`UPSTREAM_<NAME>_TYPE=anthropic`): `/messages` and `/messages/count_tokens` are passed through as raw bytes instead of being translated to the OpenAI format. The upstream request is cancelled when the client disconnects, also before the first response byte.
+- `UPSTREAM_<NAME>_AUTH=client` forwards the caller's own login, so Claude Code can use Claude models next to local ones in one session. Accepted only for `https://api.anthropic.com` on a loopback address without `PROXY_API_KEY`; other upstreams never receive that login.
+- `BIND_ADDRESS` chooses the host address `docker-compose.yml` publishes the port on (default unchanged: all interfaces).
+- `UPSTREAM_<NAME>_STRIP_PREFIX=false` keeps the route prefix in the model name sent upstream.
+- `DEFAULT_UPSTREAM=none` runs without a default upstream: `OPENAI_API_KEY` is not required and unmatched models are rejected.
+- `docker-compose.yml` maps `host.docker.internal`, so servers on the Docker host are reachable under the same name on Linux as on macOS and Windows.
+
+### Changed
+
+- `httpx` is now a direct dependency.
+
 ## [1.1.2] - 2026-11-18
 
 ### Added
@@ -69,7 +84,8 @@ Initial release. Combines [claude-code-proxy](https://github.com/fuergaosi233/cl
 
 - All Ollama-compatible shim endpoints (`/api/tags`, `/api/show`, `/api/version`) from the original corporate proxy — out of scope for this service.
 
-[Unreleased]: https://github.com/first-it-consulting/llm-gateway-proxy/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/first-it-consulting/llm-gateway-proxy/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/first-it-consulting/llm-gateway-proxy/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/first-it-consulting/llm-gateway-proxy/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/first-it-consulting/llm-gateway-proxy/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/first-it-consulting/llm-gateway-proxy/compare/v1.0.0...v1.1.0

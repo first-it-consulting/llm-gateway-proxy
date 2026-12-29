@@ -29,7 +29,7 @@ body:
     attributes:
       label: Version
       description: Image tag, release or commit.
-      placeholder: "1.1.2"
+      placeholder: "1.2.0"
     validations:
       required: true
 
@@ -57,7 +57,8 @@ body:
     attributes:
       label: Endpoint
       options:
-        - /messages
+        - /messages, translated to an OpenAI-compatible upstream
+        - /messages, passed through to an Anthropic-format upstream
         - /v1/chat/completions
         - /v1/models
         - Something else
