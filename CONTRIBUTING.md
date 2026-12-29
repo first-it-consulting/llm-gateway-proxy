@@ -37,8 +37,9 @@ PROXY_TEST_MODEL=<a-model-id-from-/v1/models> python tests/smoke_test_check.py
 ## What to look out for
 
 - **Credentials stay with their upstream.** The default upstream's certificate
-  and headers and each upstream's key must never reach another upstream, a log
-  line or an error message. Changes there need a test that proves it.
+  and headers, each upstream's key and a caller's own login must never reach
+  another upstream, a log line or an error message. Changes there need a test
+  that proves it.
 - **Existing configurations keep working.** New behaviour is opt-in. If a
   breaking change is unavoidable, mark it in the changelog and the commit.
 - **It runs everywhere.** Docker compose on Linux, macOS and Windows is the

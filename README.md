@@ -289,12 +289,14 @@ src/
 ├── conversion/                Claude <-> OpenAI request/response translation
 ├── core/
 │   ├── client.py               OpenAI SDK client, configured for mTLS
+│   ├── anthropic_client.py      Raw pass-through to Anthropic-format upstreams
 │   ├── config.py                Environment-variable configuration
 │   ├── upstreams.py             Extra upstreams (UPSTREAM_<NAME>_*) and model-prefix router
 │   └── logging.py
 └── models/claude.py           Pydantic models for the Claude Messages API
 tests/
 ├── test_upstream_routing.py   Offline unit tests (routing, config, endpoints)
+├── test_anthropic_passthrough.py  Offline unit tests (pass-through, credential handling)
 └── smoke_test_check.py        Manual end-to-end check against a running proxy
 ```
 
