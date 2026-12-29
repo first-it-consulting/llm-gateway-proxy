@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
 ### Added
 
 - Anthropic-format upstreams (`UPSTREAM_<NAME>_TYPE=anthropic`): `/messages` and `/messages/count_tokens` are passed through as raw bytes instead of being translated to the OpenAI format. The upstream request is cancelled when the client disconnects, also before the first response byte.
@@ -82,7 +84,8 @@ Initial release. Combines [claude-code-proxy](https://github.com/fuergaosi233/cl
 
 - All Ollama-compatible shim endpoints (`/api/tags`, `/api/show`, `/api/version`) from the original corporate proxy — out of scope for this service.
 
-[Unreleased]: https://github.com/first-it-consulting/llm-gateway-proxy/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/first-it-consulting/llm-gateway-proxy/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/first-it-consulting/llm-gateway-proxy/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/first-it-consulting/llm-gateway-proxy/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/first-it-consulting/llm-gateway-proxy/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/first-it-consulting/llm-gateway-proxy/compare/v1.0.0...v1.1.0
