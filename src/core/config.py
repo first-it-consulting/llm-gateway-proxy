@@ -1,16 +1,37 @@
 import hmac
+import ipaddress
 import os
 import sys
 
-from src.core.upstreams import parse_extra_upstreams
+from src.core.upstreams import AUTH_CLIENT, parse_extra_upstreams
+
+
+def _is_loopback(host: str) -> bool:
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _in_container() -> bool:
+    return any(os.path.exists(p) for p in ("/.dockerenv", "/run/.containerenv"))
 
 
 class Config:
     """Runtime configuration, loaded from environment variables (see .env.example)."""
 
     def __init__(self):
+        # DEFAULT_UPSTREAM=none: only prefixed models are served, and a
+        # mistyped model name is an error instead of a request to OpenAI.
+        default_upstream = os.environ.get("DEFAULT_UPSTREAM", "").strip().lower()
+        if default_upstream not in ("", "none"):
+            raise ValueError("DEFAULT_UPSTREAM must be 'none' or unset")
+        self.has_default_upstream = default_upstream != "none"
+
         self.openai_api_key = os.environ.get("OPENAI_API_KEY")
-        if not self.openai_api_key:
+        if self.has_default_upstream and not self.openai_api_key:
             raise ValueError("OPENAI_API_KEY not found in environment variables")
 
         # Shared secret clients must present to use this proxy. Independent of
@@ -43,6 +64,26 @@ class Config:
 
         # Additional upstreams routed by model prefix (see src/core/upstreams.py).
         self.extra_upstreams = parse_extra_upstreams(os.environ)
+        if not self.has_default_upstream and not self.extra_upstreams:
+            raise ValueError("DEFAULT_UPSTREAM=none needs at least one UPSTREAM_<NAME>_BASE_URL")
+
+        # Forwarding a caller's personal login is a single-user, same-machine
+        # feature: refuse to offer it on the network.
+        if any(spec.auth == AUTH_CLIENT for spec in self.extra_upstreams):
+            # In a container HOST must be 0.0.0.0, and what counts is the host
+            # address the port is published on. docker-compose.yml uses
+            # BIND_ADDRESS for that and passes the same value in here.
+            published_on = os.environ.get("BIND_ADDRESS", "") if _in_container() else ""
+            if not _is_loopback(self.host) and not _is_loopback(published_on):
+                raise ValueError(
+                    "UPSTREAM_<NAME>_AUTH=client requires a loopback HOST (e.g. 127.0.0.1), or "
+                    "BIND_ADDRESS=127.0.0.1 with docker compose"
+                )
+            if self.proxy_api_key:
+                raise ValueError(
+                    "UPSTREAM_<NAME>_AUTH=client cannot be combined with PROXY_API_KEY: "
+                    "the Authorization header already carries the caller's login"
+                )
 
     def get_client_cert(self):
         """Return the httpx `cert` value for mTLS, or None if not configured."""

@@ -187,7 +187,8 @@ class OpenAIClient:
         """Return the upstream's model objects as plain dicts."""
         return [model.model_dump() async for model in self.client.models.list()]
 
-    def classify_openai_error(self, error_detail: Any) -> str:
+    @staticmethod
+    def classify_openai_error(error_detail: Any) -> str:
         """Provide clearer guidance for common upstream error conditions."""
         error_str = str(error_detail).lower()
 

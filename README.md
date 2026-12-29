@@ -108,6 +108,70 @@ A request for `ollama/qwen3-coder:30b` goes to Ollama as `qwen3-coder:30b`; anyt
 - Extra upstreams use plain HTTPS/HTTP with default CA verification and **never** receive the default upstream's mTLS client certificate or `CUSTOM_HEADER_*` headers.
 - Caveat: a default-upstream model whose ID happens to start with an extra upstream's prefix becomes unreachable — pick prefixes that can't collide.
 
+### Anthropic-format upstreams
+
+`UPSTREAM_<NAME>_TYPE=anthropic` marks an upstream that serves `/v1/messages` itself (mlx-serve, LiteLLM, the Anthropic API, ...). Requests on `/messages` are then passed through instead of translated, so thinking blocks, beta features and stream events survive. These upstreams are not available on `/v1/chat/completions`.
+
+| Variable | Description | Default |
+|---|---|---|
+| `UPSTREAM_<NAME>_TYPE` | `openai` (translate) or `anthropic` (pass through) | `openai` |
+| `UPSTREAM_<NAME>_AUTH` | `key`: send `UPSTREAM_<NAME>_API_KEY`. `client`: forward the caller's own `Authorization` header | `key` |
+| `UPSTREAM_<NAME>_STRIP_PREFIX` | `false` keeps the prefix in the model name sent upstream | `true` |
+| `BIND_ADDRESS` | Docker compose only: host address the port is published on | all addresses |
+| `DEFAULT_UPSTREAM` | `none`: no default upstream, `OPENAI_*` is not needed, and models without a known prefix get a `400` | unset |
+
+#### Claude's own models and others in one Claude Code session
+
+Claude Code keeps using its own login when only `ANTHROPIC_BASE_URL` is set, and sends that login to the base URL. With this configuration the proxy forwards it to Anthropic for `claude-*` models and to nobody else. As `.env` for docker compose:
+
+```bash
+HOST=0.0.0.0              # inside the container
+BIND_ADDRESS=127.0.0.1    # published on this machine only
+DEFAULT_UPSTREAM=none
+
+UPSTREAM_ANTHROPIC_BASE_URL=https://api.anthropic.com
+UPSTREAM_ANTHROPIC_TYPE=anthropic
+UPSTREAM_ANTHROPIC_AUTH=client
+UPSTREAM_ANTHROPIC_PREFIX=claude-
+UPSTREAM_ANTHROPIC_STRIP_PREFIX=false
+
+UPSTREAM_MLXS_BASE_URL=http://host.docker.internal:11234
+UPSTREAM_MLXS_TYPE=anthropic
+UPSTREAM_MLXS_API_KEY=${MLX_SERVE_KEY}
+```
+
+Without Docker, set `HOST=127.0.0.1` instead of `BIND_ADDRESS` and use `127.0.0.1` for local servers.
+
+`${NAME}` takes the value from the shell that runs `docker compose up`, so keys you already export need not be copied into this file (they are visible in `docker inspect`, though). If the variable is missing, the proxy refuses to start and names the setting.
+
+Start it with `docker compose up -d`, then point Claude Code at it and pick a model with `/model mlxs/<model-id>`:
+
+```bash
+# macOS, Linux
+env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL=http://127.0.0.1:8082 claude
+```
+
+```powershell
+# Windows PowerShell
+Remove-Item Env:ANTHROPIC_API_KEY, Env:ANTHROPIC_AUTH_TOKEN -ErrorAction SilentlyContinue
+$env:ANTHROPIC_BASE_URL = "http://127.0.0.1:8082"; claude
+```
+
+`host.docker.internal` is the machine Docker runs on, on macOS, Windows and Linux. On Linux a local model server must also listen on the Docker bridge address (or `0.0.0.0`): one that listens only on `127.0.0.1` cannot be reached from a container there.
+
+What the proxy does with credentials:
+
+- `AUTH=client` starts only with `https://api.anthropic.com`, no `PROXY_API_KEY`, and a loopback address: `BIND_ADDRESS` with docker compose, `HOST` without. In a container the proxy has to trust `BIND_ADDRESS`, so keep the port mapping of `docker-compose.yml`, which uses the same variable. The login is relayed, never stored or logged, and the request body is not modified.
+- `AUTH=key` upstreams never receive the caller's `Authorization`, `x-api-key`, cookies, OAuth beta flag or `metadata.user_id`.
+- A caller's `x-api-key` is never forwarded to any upstream.
+
+Things to know:
+
+- `GET /v1/models` does not list `AUTH=client` upstreams, and Claude Code skips model discovery when it uses its own login. Add rows with the `modelPicker` setting, or let [hlw](https://github.com/first-it-consulting/hlw) do it (`mixedModels`).
+- In `/model`, press `s` to use a model for this session only. Enter also saves it as the default for sessions that do not go through this proxy.
+- Claude Code assumes a 1M context window for models it does not know. Set `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to the smallest window you switch between; it applies to the whole session.
+- Anthropic does not support using non-Claude models through a gateway, and Remote Control is off with a custom base URL. This mode is for your own login on your own machine; read [Anthropic's terms on credential use](https://code.claude.com/docs/en/legal-and-compliance) before using it any other way.
+
 ### Mutual TLS
 
 For upstreams that require a client certificate:

@@ -18,7 +18,8 @@ def main():
         sys.exit(0)
 
     print("llm-gateway-proxy")
-    print(f"  Upstream:            {config.openai_base_url}")
+    default = config.openai_base_url if config.has_default_upstream else "none"
+    print(f"  Upstream:            {default}")
     for spec in config.extra_upstreams:
         print(f"  Upstream {spec.name + ':':<11}{spec.base_url}  (models '{spec.prefix}*')")
     print(f"  mTLS client cert:    {'enabled' if config.get_client_cert() else 'disabled'}")
