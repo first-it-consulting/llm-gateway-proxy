@@ -29,7 +29,7 @@ body:
     attributes:
       label: Version
       description: Image tag, release or commit.
-      placeholder: "1.1.2"
+      placeholder: "1.2.0"
     validations:
       required: true
 

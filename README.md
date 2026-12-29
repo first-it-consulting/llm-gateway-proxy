@@ -50,8 +50,8 @@ The proxy listens on `http://localhost:8082` (or whatever `PORT` you set).
 To run a published image instead of building it locally — multi-arch (`linux/amd64`, `linux/arm64`):
 
 ```bash
-docker compose pull          # or: docker pull ghcr.io/first-it-consulting/llm-gateway-proxy:1.1.2
-IMAGE_TAG=1.1.2 docker compose up -d
+docker compose pull          # or: docker pull ghcr.io/first-it-consulting/llm-gateway-proxy:1.2.0
+IMAGE_TAG=1.2.0 docker compose up -d
 ```
 
 `IMAGE_TAG` defaults to `latest`; every `vX.Y.Z` tag also publishes `X.Y` and `latest`. See the note under **Releasing a new version** about logging in to pull.
