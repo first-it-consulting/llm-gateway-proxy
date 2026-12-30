@@ -25,7 +25,9 @@ with `docker compose up --build`. `.env` is ignored by git; keep it that way.
 ## Testing
 
 `pytest` needs no network, no `.env` and no real upstream. CI runs it on Linux
-with Python 3.10 and 3.12, and it has to pass before a pull request can merge.
+with Python 3.10 and 3.12, and it has to pass before a pull request can merge. CI
+also builds the Docker image, runs the tests on the Python version it ships and
+checks that the container starts.
 
 Tests use fake upstreams. Translation and streaming can look right in a test and
 still not work with a real server, so for changes there also try a real upstream:
